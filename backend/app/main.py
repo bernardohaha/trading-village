@@ -50,15 +50,15 @@ async def health_check():
 @app.on_event("startup")
 async def startup_event():
     """Initialize services on startup."""
-    print("🏘️  Trading Village API starting...")
-    print(f"📊 Debug mode: {settings.debug}")
-    print(f"🌐 Frontend URL: {settings.frontend_url}")
+    print("[*] Trading Village API starting...")
+    print(f"[*] Debug mode: {settings.debug}")
+    print(f"[*] Frontend URL: {settings.frontend_url}")
 
 
 @app.on_event("shutdown")
 async def shutdown_event():
     """Cleanup on shutdown."""
-    print("🏘️  Trading Village API shutting down...")
+    print("[*] Trading Village API shutting down...")
 
 
 if __name__ == "__main__":
