@@ -33,3 +33,36 @@ export interface PortfolioData {
   trades_24h: number
   top_holdings: Holding[]
 }
+
+// Tanjiro-specific types
+export interface TanjiroPillar {
+  score: number
+  [key: string]: any  // Additional metrics vary by pillar
+}
+
+export interface TanjiroCalculation {
+  base_score: number
+  gate_multiplier: number
+  gated_score: number
+  bonus_value: number
+  final_score: number
+}
+
+export interface TanjiroEvents {
+  bonuses: string[]
+  penalties: string[]
+}
+
+export interface TanjiroData {
+  market_score: number
+  state: string
+  pillars: {
+    btc_health: TanjiroPillar
+    alts_health: TanjiroPillar
+    sentiment_risk: TanjiroPillar
+  }
+  calculation: TanjiroCalculation
+  gates_applied: string[]
+  events: TanjiroEvents
+  updated_at: string
+}
