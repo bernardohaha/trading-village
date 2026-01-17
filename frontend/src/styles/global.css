@@ -114,7 +114,11 @@ body {
   height: auto;
   object-fit: contain;
   image-rendering: pixelated;
-  filter: drop-shadow(0 2px 8px rgba(74, 158, 255, 0.3));
+  /* Remove white background and add glow */
+  background: linear-gradient(135deg, rgba(74, 158, 255, 0.1), rgba(74, 158, 255, 0.05));
+  padding: 4px;
+  border-radius: 8px;
+  filter: drop-shadow(0 2px 8px rgba(74, 158, 255, 0.4));
 }
 
 .npc-name {
