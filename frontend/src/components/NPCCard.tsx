@@ -68,7 +68,12 @@ function NPCCard({
       tabIndex={isClickable ? 0 : undefined}
     >
       <div className="npc-header">
-        <h3 className="npc-name">{name}</h3>
+        <div className="npc-header-left">
+          {name === 'Tanjiro' && (
+            <img src="/tanjiro.png" alt="Tanjiro" className="npc-avatar" />
+          )}
+          <h3 className="npc-name">{name}</h3>
+        </div>
         <span className="npc-role">{role}</span>
       </div>
 
