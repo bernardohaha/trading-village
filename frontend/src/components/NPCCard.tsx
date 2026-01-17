@@ -1,9 +1,21 @@
 import type { KeyboardEvent } from 'react'
-import type { NPCCardProps, PortfolioData } from '../types'
+import type { NPCCardProps, PortfolioData, TanjiroData } from '../types'
 
 // Helper to check if data is PortfolioData
 function isPortfolioData(data: any): data is PortfolioData {
   return data && 'equity_usd' in data && 'top_holdings' in data
+}
+
+// Helper to check if data is Tanjiro-specific
+function isTanjiroData(data: any): data is TanjiroData {
+  return data && 'market_score' in data && 'pillars' in data
+}
+
+// Helper to get pillar color based on score
+function getPillarColor(score: number): string {
+  if (score >= 70) return '#4ade80' // Green
+  if (score >= 50) return '#fbbf24' // Yellow
+  return '#f87171' // Red
 }
 
 /**
@@ -134,6 +146,158 @@ function NPCCard({
                     </ul>
                   )}
                 </div>
+              </div>
+            )}
+
+            {/* Tanjiro-specific modal (Market Health Dashboard) */}
+            {details && isExpanded && isTanjiroData(details) && (
+              <div className="npc-details">
+                {/* Score Overview */}
+                <div className="tanjiro-score-overview">
+                  <div className="score-circle">
+                    <span className="score-value">{details.market_score}</span>
+                    <span className="score-label">/100</span>
+                  </div>
+                  <div className="score-state">{details.state}</div>
+                </div>
+
+                {/* 3 Pillars Breakdown */}
+                <div className="tanjiro-pillars">
+                  <h4 className="pillars-title">Análise por Pilar</h4>
+                  <div className="pillars-grid">
+                    {/* BTC Health */}
+                    <div className="pillar-card">
+                      <div className="pillar-header">
+                        <span className="pillar-name">BTC Health</span>
+                        <span
+                          className="pillar-score"
+                          style={{ color: getPillarColor(details.pillars.btc_health.score) }}
+                        >
+                          {details.pillars.btc_health.score}/100
+                        </span>
+                      </div>
+                      <div className="pillar-metrics">
+                        <div className="metric-row">
+                          <span>Tendência:</span>
+                          <span>{details.pillars.btc_health.trend_direction}</span>
+                        </div>
+                        <div className="metric-row">
+                          <span>Dominância:</span>
+                          <span>{details.pillars.btc_health.dominance}%</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Altcoins Health */}
+                    <div className="pillar-card">
+                      <div className="pillar-header">
+                        <span className="pillar-name">Altcoins Health</span>
+                        <span
+                          className="pillar-score"
+                          style={{ color: getPillarColor(details.pillars.alts_health.score) }}
+                        >
+                          {details.pillars.alts_health.score}/100
+                        </span>
+                      </div>
+                      <div className="pillar-metrics">
+                        <div className="metric-row">
+                          <span>Acima EMA50:</span>
+                          <span>{details.pillars.alts_health.above_ema50_pct}%</span>
+                        </div>
+                        <div className="metric-row">
+                          <span>Em zona compra:</span>
+                          <span>{details.pillars.alts_health.buy_zone_pct}%</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Sentiment/Risk */}
+                    <div className="pillar-card">
+                      <div className="pillar-header">
+                        <span className="pillar-name">Sentiment/Risk</span>
+                        <span
+                          className="pillar-score"
+                          style={{ color: getPillarColor(details.pillars.sentiment_risk.score) }}
+                        >
+                          {details.pillars.sentiment_risk.score}/100
+                        </span>
+                      </div>
+                      <div className="pillar-metrics">
+                        <div className="metric-row">
+                          <span>Fear & Greed:</span>
+                          <span>{details.pillars.sentiment_risk.fear_greed_index}/100</span>
+                        </div>
+                        <div className="metric-row">
+                          <span>Estado:</span>
+                          <span>{details.pillars.sentiment_risk.fear_greed_classification}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* RSI Values Table */}
+                {details.pillars.alts_health.rsi_values && (
+                  <div className="tanjiro-rsi-table">
+                    <h4 className="rsi-title">RSI por Asset (1h)</h4>
+                    <div className="rsi-grid">
+                      {Object.entries(details.pillars.alts_health.rsi_values).map(([symbol, rsi]) => {
+                        const rsiValue = rsi as number
+                        return (
+                          <div key={symbol} className="rsi-row">
+                            <span className="rsi-symbol">{symbol.replace('USDT', '')}</span>
+                            <span
+                              className="rsi-value"
+                              style={{
+                                color: rsiValue < 30 ? '#4ade80' : rsiValue > 70 ? '#f87171' : '#fbbf24'
+                              }}
+                            >
+                              {rsiValue}
+                            </span>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Gates Applied */}
+                {details.gates_applied && details.gates_applied.length > 0 && (
+                  <div className="tanjiro-gates">
+                    <h4 className="gates-title">Alertas Aplicados</h4>
+                    <ul className="gates-list">
+                      {details.gates_applied.map((gate, idx) => (
+                        <li key={idx} className="gate-item">⚠️ {gate}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Bonuses/Penalties */}
+                {(details.events.bonuses.length > 0 || details.events.penalties.length > 0) && (
+                  <div className="tanjiro-events">
+                    {details.events.bonuses.length > 0 && (
+                      <div className="events-section">
+                        <h4 className="events-title bonus">Bónus</h4>
+                        <ul className="events-list">
+                          {details.events.bonuses.map((bonus, idx) => (
+                            <li key={idx} className="event-item bonus">✓ {bonus}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {details.events.penalties.length > 0 && (
+                      <div className="events-section">
+                        <h4 className="events-title penalty">Penalizações</h4>
+                        <ul className="events-list">
+                          {details.events.penalties.map((penalty, idx) => (
+                            <li key={idx} className="event-item penalty">✗ {penalty}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </>
