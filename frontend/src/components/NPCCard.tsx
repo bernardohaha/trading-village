@@ -1,5 +1,10 @@
 import type { KeyboardEvent } from 'react'
-import type { NPCCardProps } from '../types'
+import type { NPCCardProps, PortfolioData } from '../types'
+
+// Helper to check if data is PortfolioData
+function isPortfolioData(data: any): data is PortfolioData {
+  return data && 'equity_usd' in data && 'top_holdings' in data
+}
 
 /**
  * NPCCard Component - Displays a single NPC with their analysis
@@ -24,7 +29,7 @@ function NPCCard({
   })
 
   const pnlClass =
-    details && details.pnl_24h_usd !== 0
+    details && isPortfolioData(details) && details.pnl_24h_usd !== 0
       ? details.pnl_24h_usd > 0
         ? 'pnl-positive'
         : 'pnl-negative'
@@ -76,7 +81,8 @@ function NPCCard({
                 {isExpanded ? 'Ocultar detalhes' : 'Ver detalhes'}
               </button>
             )}
-            {details && isExpanded && (
+            {/* Shikamaru-specific modal (Portfolio details) */}
+            {details && isExpanded && isPortfolioData(details) && (
               <div className="npc-details">
                 <div className="details-grid">
                   <div className="details-item">

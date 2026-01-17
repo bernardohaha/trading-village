@@ -13,7 +13,7 @@ export interface NPCCardProps {
   name: string
   role: string
   data?: NPCData
-  details?: PortfolioData
+  details?: PortfolioData | TanjiroData | Record<string, any>
   isLoading?: boolean
   isExpanded?: boolean
   onToggle?: () => void
