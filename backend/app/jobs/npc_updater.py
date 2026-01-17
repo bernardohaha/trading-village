@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.database.models import NPCState
 from app.services.npcs.shikamaru_service import ShikamaruService
+from app.services.npcs.tanjiro_service import TanjiroService
 
 
 class NPCUpdater:
@@ -28,6 +29,21 @@ class NPCUpdater:
 
         print(f"[OK] Shikamaru updated: {result['summary']}")
 
+    def update_tanjiro(self) -> None:
+        """Update Tanjiro NPC (Market Health Dashboard)."""
+        print("[*] Updating Tanjiro...")
+
+        service = TanjiroService(self.db)
+        result = service.generate_summary()
+
+        self._upsert_npc_state(
+            npc_name="tanjiro",
+            summary=result["summary"],
+            data=result["data"],
+        )
+
+        print(f"[OK] Tanjiro updated: {result['summary']}")
+
     def update_all(self) -> None:
         """Update all NPCs (currently only Shikamaru in Phase 1)."""
         print("\n" + "=" * 60)
@@ -35,10 +51,10 @@ class NPCUpdater:
         print("=" * 60)
 
         self.update_shikamaru()
+        self.update_tanjiro()
 
         # Future NPCs will be added here:
         # self.update_itachi()
-        # self.update_tanjiro()
         # self.update_levi()
         # self.update_obito()
         # self.update_eren()
