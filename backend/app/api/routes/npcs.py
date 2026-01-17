@@ -15,7 +15,7 @@ router = APIRouter(prefix="/api/npcs", tags=["npcs"])
 DEFAULT_SUMMARIES: Dict[str, str] = {
     "shikamaru": "Equity $0. 24h 0%. PnL $0. Ordens 0.",
     "itachi": "Fear & Greed 50/100. Risco macro neutro.",
-    "tanjiro": "Mercado neutro. RSI(1h): BTC 50 | SOL 50 | SUI 50.",
+    "tanjiro": "Score: 50/100 - Neutro - entradas seletivas. RSI(1h): Aguardando dados",
     "levi": "Hoje: 0 setups. Alvo +$20. Estado OFF.",
     "sung-jin-woo": "SUI neutro. Sinal WAIT.",
     "gojo": "SOL neutro. Sinal WAIT.",
