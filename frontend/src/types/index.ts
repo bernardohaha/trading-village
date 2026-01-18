@@ -17,6 +17,7 @@ export interface NPCCardProps {
   isLoading?: boolean
   isExpanded?: boolean
   onToggle?: () => void
+  onClick?: () => void
 }
 
 export interface Holding {

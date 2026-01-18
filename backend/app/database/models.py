@@ -1,10 +1,10 @@
 """SQLAlchemy models for Trading Village."""
 
 from datetime import datetime
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, List
 
 from sqlalchemy import String, Integer, DateTime, Text, JSON, Float, ForeignKey, func
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
 class Base(DeclarativeBase):
@@ -93,3 +93,63 @@ class TradeSnapshot(Base):
         server_default=func.now(),
         nullable=False,
     )
+
+
+class TradeFragment(Base):
+    """Trade Fragment - represents a single entry in an asset (manual or imported)."""
+    __tablename__ = "trade_fragments"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    asset: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
+    capital_invested: Mapped[float] = mapped_column(Float, nullable=False)
+    entry_price: Mapped[float] = mapped_column(Float, nullable=False)
+    quantity: Mapped[float] = mapped_column(Float, nullable=False)
+    entry_timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    source: Mapped[str] = mapped_column(String(20), nullable=False)  # 'manual' or 'binance_import'
+    binance_trade_id: Mapped[Optional[str]] = mapped_column(String(50), nullable=True, index=True)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, index=True)  # 'open' or 'closed'
+    closed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+    # Relationship
+    orders: Mapped[List["PartialOrder"]] = relationship("PartialOrder", back_populates="fragment")
+
+
+class PartialOrder(Base):
+    """Partial Order - represents a % sell order for a trade fragment."""
+    __tablename__ = "partial_orders"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    fragment_id: Mapped[int] = mapped_column(Integer, ForeignKey("trade_fragments.id"), nullable=False, index=True)
+    target_price: Mapped[float] = mapped_column(Float, nullable=False)
+    percentage: Mapped[float] = mapped_column(Float, nullable=False)
+    quantity_to_sell: Mapped[float] = mapped_column(Float, nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, index=True)  # 'pending', 'executed', 'cancelled'
+    executed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    execution_price: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    execution_quantity: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    pnl_eur: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+    # Relationship
+    fragment: Mapped["TradeFragment"] = relationship("TradeFragment", back_populates="orders")

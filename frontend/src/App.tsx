@@ -1,28 +1,20 @@
 import { useState, useEffect } from 'react'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Dashboard from './components/Dashboard'
+import TradesPage from './pages/TradesPage'
+import AppLayout from './components/layout/AppLayout'
 import './styles/global.css'
 
 function App() {
-  const [apiStatus, setApiStatus] = useState<string>('checking...')
-
-  useEffect(() => {
-    // Check API health on mount
-    fetch('http://localhost:8000/health')
-      .then(res => res.json())
-      .then(data => setApiStatus(data.status))
-      .catch(() => setApiStatus('offline'))
-  }, [])
-
   return (
-    <div className="app">
-      <header className="app-header">
-        <h1>🏘️ Trading Village</h1>
-        <span className={`api-status ${apiStatus === 'healthy' ? 'online' : 'offline'}`}>
-          API: {apiStatus}
-        </span>
-      </header>
-      <Dashboard />
-    </div>
+    <BrowserRouter>
+      <AppLayout>
+        <Routes>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/trades" element={<TradesPage />} />
+        </Routes>
+      </AppLayout>
+    </BrowserRouter>
   )
 }
 

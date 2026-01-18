@@ -1,3 +1,7 @@
+@import url('https://fonts.googleapis.com/css2?family=VT323&family=Inter:wght@400;500;700&display=swap');
+
+@import "tailwindcss";
+
 /**
  * Trading Village - Global Styles
  */
@@ -110,15 +114,18 @@ body {
 }
 
 .npc-avatar {
-  width: 64px;
-  height: auto;
+  width: 180px;
+  height: 400px;
   object-fit: contain;
   image-rendering: pixelated;
-  /* Remove white background and add glow */
-  background: linear-gradient(135deg, rgba(74, 158, 255, 0.1), rgba(74, 158, 255, 0.05));
-  padding: 4px;
+  filter: drop-shadow(0 2px 8px rgba(74, 158, 255, 0.4)) brightness(1.1);
+  background: var(--bg-card);
   border-radius: 8px;
-  filter: drop-shadow(0 2px 8px rgba(74, 158, 255, 0.4));
+  padding-left: 2px;
+  padding-right: 2px;
+  overflow: hidden;
+  box-sizing: content-box;
+  line-height: 28.6px;
 }
 
 .npc-name {
@@ -221,6 +228,18 @@ body {
   padding-bottom: 8px;
 }
 
+/* Currency Icon Styles */
+.currency-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.currency-icon img {
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
 .details-asset {
   font-weight: 600;
   color: var(--accent-primary);
@@ -268,9 +287,12 @@ body {
 }
 
 @keyframes pulse {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 1;
   }
+
   50% {
     opacity: 0.5;
   }
@@ -403,6 +425,9 @@ body {
 .rsi-symbol {
   font-weight: 600;
   font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .rsi-value {

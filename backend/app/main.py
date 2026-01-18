@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.api.routes.npcs import router as npc_router
 from app.api.routes.portfolio import router as portfolio_router
+from app.api.routes.trades import router as trades_router
 
 # Initialize FastAPI app
 app = FastAPI(
@@ -26,6 +27,7 @@ app.add_middleware(
 # API routes
 app.include_router(npc_router)
 app.include_router(portfolio_router)
+app.include_router(trades_router)
 
 
 @app.get("/")

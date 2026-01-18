@@ -1,5 +1,8 @@
 import type { KeyboardEvent } from 'react'
 import type { NPCCardProps, PortfolioData, TanjiroData } from '../types'
+import CurrencyIcon from './CurrencyIcon'
+import GlassPanel from './ui/GlassPanel'
+import ChakraBar from './ui/ChakraBar'
 
 // Helper to check if data is PortfolioData
 function isPortfolioData(data: any): data is PortfolioData {
@@ -11,12 +14,7 @@ function isTanjiroData(data: any): data is TanjiroData {
   return data && 'market_score' in data && 'pillars' in data
 }
 
-// Helper to get pillar color based on score
-function getPillarColor(score: number): string {
-  if (score >= 70) return '#4ade80' // Green
-  if (score >= 50) return '#fbbf24' // Yellow
-  return '#f87171' // Red
-}
+
 
 /**
  * NPCCard Component - Displays a single NPC with their analysis
@@ -29,6 +27,7 @@ function NPCCard({
   isLoading,
   isExpanded,
   onToggle,
+  onClick,
 }: NPCCardProps) {
   const currency = new Intl.NumberFormat('pt-PT', {
     style: 'currency',
@@ -40,277 +39,149 @@ function NPCCard({
     maximumFractionDigits: 2,
   })
 
-  const pnlClass =
+  // Determine PnL color class
+  const pnlColorClass =
     details && isPortfolioData(details) && details.pnl_24h_usd !== 0
       ? details.pnl_24h_usd > 0
-        ? 'pnl-positive'
-        : 'pnl-negative'
-      : 'pnl-neutral'
+        ? 'text-healing-green'
+        : 'text-red-500'
+      : 'text-white'
 
-  const isClickable = Boolean(onToggle)
+  const isClickable = Boolean(onToggle || onClick)
+  const handleClick = onClick || onToggle
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (!onToggle) {
-      return
-    }
+    if (!handleClick) return
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
-      onToggle()
+      handleClick()
     }
   }
 
   return (
-    <div
-      className={`npc-card ${isExpanded ? 'expanded' : ''}`}
-      onClick={onToggle}
-      onKeyDown={handleKeyDown}
-      role={isClickable ? 'button' : undefined}
-      tabIndex={isClickable ? 0 : undefined}
+    <GlassPanel
+      className={`p-6 transition-all duration-300 hover:-translate-y-1 hover:border-chakra-blue/50 group relative overflow-hidden ${isClickable ? 'cursor-pointer' : ''
+        } ${isExpanded ? 'ring-1 ring-chakra-blue' : ''}`}
     >
-      <div className="npc-header">
-        <div className="npc-header-left">
-          {name === 'Tanjiro' && (
-            <img src="/tanjiro.png" alt="Tanjiro" className="npc-avatar" />
-          )}
-          <h3 className="npc-name">{name}</h3>
+      <div
+        onClick={handleClick}
+        onKeyDown={handleKeyDown}
+        role={isClickable ? 'button' : undefined}
+        tabIndex={isClickable ? 0 : undefined}
+        className="h-full"
+      >
+        <div className="flex items-center justify-between mb-4 pb-4 border-b border-white/10">
+          <div className="flex items-center gap-3">
+            {['Tanjiro', 'Shikamaru', 'Sasuke'].includes(name) && (
+              <div className="w-12 h-12 rounded-lg bg-midnight/50 border border-white/10 overflow-hidden flex items-center justify-center">
+                <img src={`/${name.toLowerCase()}.png`} alt={name} className="w-full h-full object-cover" />
+              </div>
+            )}
+            <div>
+              <h3 className="text-xl font-bold text-chakra-blue font-pixel">{name}</h3>
+              <span className="text-xs text-gray-400 bg-white/5 px-2 py-0.5 rounded-full border border-white/5">{role}</span>
+            </div>
+          </div>
         </div>
-        <span className="npc-role">{role}</span>
-      </div>
 
-      <div className="npc-content">
-        {isLoading ? (
-          <p className="loading">Carregando...</p>
-        ) : data ? (
-          <>
-            <p className="npc-summary">{data.summary}</p>
-            <span className="npc-timestamp">
-              Atualizado: {new Date(data.last_updated).toLocaleTimeString('pt-PT')}
-            </span>
-            {details && onToggle && (
-              <button
-                className="npc-toggle"
-                onClick={(event) => {
-                  event.stopPropagation()
-                  onToggle()
-                }}
-                type="button"
-              >
-                {isExpanded ? 'Ocultar detalhes' : 'Ver detalhes'}
-              </button>
-            )}
-            {/* Shikamaru-specific modal (Portfolio details) */}
-            {details && isExpanded && isPortfolioData(details) && (
-              <div className="npc-details">
-                <div className="details-grid">
-                  <div className="details-item">
-                    <span className="details-label">Equity</span>
-                    <span className="details-value">
-                      {currency.format(details.equity_usd)}
-                    </span>
-                  </div>
-                  <div className="details-item">
-                    <span className="details-label">PnL 24h</span>
-                    <span className={`details-value ${pnlClass}`}>
-                      {number.format(details.pnl_24h_percent)}% ({currency.format(details.pnl_24h_usd)})
-                    </span>
-                  </div>
-                  <div className="details-item">
-                    <span className="details-label">Ordens abertas</span>
-                    <span className="details-value">{details.open_orders}</span>
-                  </div>
-                  <div className="details-item">
-                    <span className="details-label">Trades 24h</span>
-                    <span className="details-value">{details.trades_24h}</span>
-                  </div>
-                </div>
-                <div className="details-holdings">
-                  <span className="details-label">Top holdings</span>
-                  {details.top_holdings.length === 0 ? (
-                    <p className="details-empty">Sem dados.</p>
-                  ) : (
-                    <ul className="details-list">
-                      <li className="details-row details-header">
-                        <span className="details-asset">Ativo</span>
-                        <span className="details-amount">Qtd</span>
-                        <span className="details-usd">USD</span>
-                      </li>
-                      {details.top_holdings.map((holding) => (
-                        <li key={holding.asset} className="details-row">
-                          <span className="details-asset">{holding.asset}</span>
-                          <span className="details-amount">
-                            {new Intl.NumberFormat('pt-PT', {
-                              minimumFractionDigits: 4,
-                              maximumFractionDigits: 4,
-                            }).format(holding.total)}
-                          </span>
-                          <span className="details-usd">
-                            {currency.format(holding.usd_value)}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
+
+        <div className="min-h-[80px]">
+          {isLoading ? (
+            <p className="text-chakra-blue/50 animate-pulse italic">Carregando jutsu...</p>
+          ) : data ? (
+            <>
+              <p className="text-sm text-gray-200 leading-relaxed mb-3 font-sans opacity-90">{data.summary}</p>
+              <div className="text-[10px] text-gray-500 font-mono italic mb-4">
+                Atualizado: {new Date(data.last_updated).toLocaleTimeString('pt-PT')}
               </div>
-            )}
 
-            {/* Tanjiro-specific modal (Market Health Dashboard) */}
-            {details && isExpanded && isTanjiroData(details) && (
-              <div className="npc-details">
-                {/* Score Overview */}
-                <div className="tanjiro-score-overview">
-                  <div className="score-circle">
-                    <span className="score-value">{details.market_score}</span>
-                    <span className="score-label">/100</span>
+              {details && onToggle && (
+                <button
+                  className="mt-2 w-full py-2 bg-chakra-blue/10 hover:bg-chakra-blue/20 text-chakra-blue text-xs font-bold uppercase tracking-widest rounded border border-chakra-blue/30 hover:border-chakra-blue transition-all"
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    onToggle()
+                  }}
+                  type="button"
+                >
+                  {isExpanded ? 'Ocultar Pergaminho' : 'Abrir Pergaminho'}
+                </button>
+              )}
+
+              {/* Shikamaru Details */}
+              {details && isExpanded && isPortfolioData(details) && (
+                <div className="mt-4 pt-4 border-t border-white/10 animate-in fade-in slide-in-from-top-2 duration-300">
+                  <div className="grid grid-cols-2 gap-4 mb-4">
+                    <div className="bg-white/5 p-3 rounded border border-white/5">
+                      <span className="text-[10px] uppercase text-gray-400 block mb-1">Equity</span>
+                      <span className="text-lg font-bold text-white">{currency.format(details.equity_usd)}</span>
+                    </div>
+                    <div className="bg-white/5 p-3 rounded border border-white/5">
+                      <span className="text-[10px] uppercase text-gray-400 block mb-1">PnL 24h</span>
+                      <span className={`text-lg font-bold ${pnlColorClass}`}>
+                        {number.format(details.pnl_24h_percent)}%
+                      </span>
+                    </div>
                   </div>
-                  <div className="score-state">{details.state}</div>
+
+                  <div className="space-y-2">
+                    <span className="text-xs uppercase text-gray-500 font-bold block mb-2">Top Holdings</span>
+                    {details.top_holdings.map((holding) => (
+                      <div key={holding.asset} className="flex items-center justify-between text-sm bg-black/20 p-2 rounded">
+                        <div className="flex items-center gap-2">
+                          <CurrencyIcon currency={holding.asset} size={16} />
+                          <span className="font-bold text-chakra-blue">{holding.asset}</span>
+                        </div>
+                        <span className="text-gray-300">{currency.format(holding.usd_value)}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
+              )}
 
-                {/* 3 Pillars Breakdown */}
-                <div className="tanjiro-pillars">
-                  <h4 className="pillars-title">Análise por Pilar</h4>
-                  <div className="pillars-grid">
-                    {/* BTC Health */}
-                    <div className="pillar-card">
-                      <div className="pillar-header">
-                        <span className="pillar-name">BTC Health</span>
-                        <span
-                          className="pillar-score"
-                          style={{ color: getPillarColor(details.pillars.btc_health.score) }}
-                        >
-                          {details.pillars.btc_health.score}/100
-                        </span>
-                      </div>
-                      <div className="pillar-metrics">
-                        <div className="metric-row">
-                          <span>Tendência:</span>
-                          <span>{details.pillars.btc_health.trend_direction}</span>
-                        </div>
-                        <div className="metric-row">
-                          <span>Dominância:</span>
-                          <span>{details.pillars.btc_health.dominance}%</span>
-                        </div>
-                      </div>
+              {/* Tanjiro Details */}
+              {details && isExpanded && isTanjiroData(details) && (
+                <div className="mt-4 pt-4 border-t border-white/10 animate-in fade-in slide-in-from-top-2 duration-300">
+                  <div className="flex items-center justify-center gap-4 bg-chakra-blue/5 p-4 rounded-lg border border-chakra-blue/20 mb-4">
+                    <div className="text-4xl font-bold text-chakra-blue">{details.market_score}</div>
+                    <div className="flex flex-col">
+                      <span className="text-xs text-gray-400 uppercase">Market Score</span>
+                      <span className="text-sm font-bold text-white">{details.state}</span>
                     </div>
+                  </div>
 
-                    {/* Altcoins Health */}
-                    <div className="pillar-card">
-                      <div className="pillar-header">
-                        <span className="pillar-name">Altcoins Health</span>
-                        <span
-                          className="pillar-score"
-                          style={{ color: getPillarColor(details.pillars.alts_health.score) }}
-                        >
-                          {details.pillars.alts_health.score}/100
-                        </span>
-                      </div>
-                      <div className="pillar-metrics">
-                        <div className="metric-row">
-                          <span>Acima EMA50:</span>
-                          <span>{details.pillars.alts_health.above_ema50_pct}%</span>
-                        </div>
-                        <div className="metric-row">
-                          <span>Em zona compra:</span>
-                          <span>{details.pillars.alts_health.buy_zone_pct}%</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Sentiment/Risk */}
-                    <div className="pillar-card">
-                      <div className="pillar-header">
-                        <span className="pillar-name">Sentiment/Risk</span>
-                        <span
-                          className="pillar-score"
-                          style={{ color: getPillarColor(details.pillars.sentiment_risk.score) }}
-                        >
-                          {details.pillars.sentiment_risk.score}/100
-                        </span>
-                      </div>
-                      <div className="pillar-metrics">
-                        <div className="metric-row">
-                          <span>Fear & Greed:</span>
-                          <span>{details.pillars.sentiment_risk.fear_greed_index}/100</span>
-                        </div>
-                        <div className="metric-row">
-                          <span>Estado:</span>
-                          <span>{details.pillars.sentiment_risk.fear_greed_classification}</span>
-                        </div>
-                      </div>
+                  <div className="space-y-3">
+                    {/* Pillars */}
+                    <div className="grid grid-cols-1 gap-2">
+                      <ChakraBar
+                        label="BTC Health"
+                        value={details.pillars.btc_health.score}
+                        max={100}
+                        colorClass={details.pillars.btc_health.score > 50 ? 'bg-healing-green' : 'bg-red-500'}
+                      />
+                      <ChakraBar
+                        label="Altcoins"
+                        value={details.pillars.alts_health.score}
+                        max={100}
+                        colorClass={details.pillars.alts_health.score > 50 ? 'bg-healing-green' : 'bg-red-500'}
+                      />
+                      <ChakraBar
+                        label="Sentiment"
+                        value={details.pillars.sentiment_risk.score}
+                        max={100}
+                        colorClass={details.pillars.sentiment_risk.score > 50 ? 'bg-healing-green' : 'bg-red-500'}
+                      />
                     </div>
                   </div>
                 </div>
-
-                {/* RSI Values Table */}
-                {details.pillars.alts_health.rsi_values && (
-                  <div className="tanjiro-rsi-table">
-                    <h4 className="rsi-title">RSI por Asset (1h)</h4>
-                    <div className="rsi-grid">
-                      {Object.entries(details.pillars.alts_health.rsi_values).map(([symbol, rsi]) => {
-                        const rsiValue = rsi as number
-                        return (
-                          <div key={symbol} className="rsi-row">
-                            <span className="rsi-symbol">{symbol.replace('USDT', '')}</span>
-                            <span
-                              className="rsi-value"
-                              style={{
-                                color: rsiValue < 30 ? '#4ade80' : rsiValue > 70 ? '#f87171' : '#fbbf24'
-                              }}
-                            >
-                              {rsiValue}
-                            </span>
-                          </div>
-                        )
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {/* Gates Applied */}
-                {details.gates_applied && details.gates_applied.length > 0 && (
-                  <div className="tanjiro-gates">
-                    <h4 className="gates-title">Alertas Aplicados</h4>
-                    <ul className="gates-list">
-                      {details.gates_applied.map((gate, idx) => (
-                        <li key={idx} className="gate-item">⚠️ {gate}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {/* Bonuses/Penalties */}
-                {(details.events.bonuses.length > 0 || details.events.penalties.length > 0) && (
-                  <div className="tanjiro-events">
-                    {details.events.bonuses.length > 0 && (
-                      <div className="events-section">
-                        <h4 className="events-title bonus">Bónus</h4>
-                        <ul className="events-list">
-                          {details.events.bonuses.map((bonus, idx) => (
-                            <li key={idx} className="event-item bonus">✓ {bonus}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                    {details.events.penalties.length > 0 && (
-                      <div className="events-section">
-                        <h4 className="events-title penalty">Penalizações</h4>
-                        <ul className="events-list">
-                          {details.events.penalties.map((penalty, idx) => (
-                            <li key={idx} className="event-item penalty">✗ {penalty}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-          </>
-        ) : (
-          <p className="placeholder">Em breve...</p>
-        )}
+              )}
+            </>
+          ) : (
+            <p className="text-gray-600 italic text-sm">A aguardar missão...</p>
+          )}
+        </div>
       </div>
-    </div>
+    </GlassPanel>
   )
 }
 

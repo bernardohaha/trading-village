@@ -7,7 +7,7 @@ Backend da aplicação Trading Village, construído com FastAPI e Python.
 ### 1. Criar Virtual Environment
 
 ```bash
-python -m venv venv
+py -m venv venv
 ```
 
 ### 2. Ativar Virtual Environment
@@ -17,10 +17,6 @@ python -m venv venv
 venv\Scripts\activate
 ```
 
-**Linux/Mac:**
-```bash
-source venv/bin/activate
-```
 
 ### 3. Instalar Dependências
 
@@ -49,13 +45,13 @@ BINANCE_API_SECRET=your_actual_api_secret
 ### 5. Inicializar Base de Dados
 
 ```bash
-python scripts/init_db.py
+py scripts/init_db.py
 ```
 
 ### 6. Executar o Servidor
 
 ```bash
-python -m app.main
+py -m app.main
 ```
 
 Ou com uvicorn diretamente:

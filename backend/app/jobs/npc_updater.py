@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.database.models import NPCState
 from app.services.npcs.shikamaru_service import ShikamaruService
 from app.services.npcs.tanjiro_service import TanjiroService
+from app.services.npcs.sasuke_service import SasukeService
 
 
 class NPCUpdater:
@@ -44,14 +45,29 @@ class NPCUpdater:
 
         print(f"[OK] Tanjiro updated: {result['summary']}")
 
+    def update_sasuke(self) -> None:
+        """Update Sasuke NPC (Order Manager)."""
+        print("[*] Updating Sasuke...")
+
+        result = SasukeService.generate_summary(self.db)
+
+        self._upsert_npc_state(
+            npc_name="sasuke",
+            summary=result["summary"],
+            data=result["data"],
+        )
+
+        print(f"[OK] Sasuke updated: {result['summary']}")
+
     def update_all(self) -> None:
-        """Update all NPCs (currently only Shikamaru in Phase 1)."""
+        """Update all NPCs."""
         print("\n" + "=" * 60)
         print("UPDATING ALL NPC STATES")
         print("=" * 60)
 
         self.update_shikamaru()
         self.update_tanjiro()
+        self.update_sasuke()
 
         # Future NPCs will be added here:
         # self.update_itachi()

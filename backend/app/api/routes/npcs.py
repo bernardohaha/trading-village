@@ -9,11 +9,13 @@ from sqlalchemy.orm import Session
 
 from app.database.connection import get_db
 from app.database.models import NPCState
+from app.services.npcs.sasuke_service import SasukeService
 
 router = APIRouter(prefix="/api/npcs", tags=["npcs"])
 
 DEFAULT_SUMMARIES: Dict[str, str] = {
     "shikamaru": "Equity $0. 24h 0%. PnL $0. Ordens 0.",
+    "sasuke": "0 ordens abertas • PNL hoje: +0€ • 0 sugestões",
     "itachi": "Fear & Greed 50/100. Risco macro neutro.",
     "tanjiro": "Score: 50/100 - Neutro - entradas seletivas. RSI(1h): Aguardando dados",
     "levi": "Hoje: 0 setups. Alvo +$20. Estado OFF.",
@@ -59,6 +61,18 @@ def list_npcs(db: Session = Depends(get_db)) -> list[NPCStateResponse]:
 @router.get("/{npc_name}", response_model=NPCStateResponse)
 def get_npc(npc_name: str, db: Session = Depends(get_db)) -> NPCStateResponse:
     normalized = npc_name.strip().lower()
+
+    # Special handling for Sasuke (compute on-demand from trade fragments)
+    if normalized == "sasuke":
+        result = SasukeService.generate_summary(db)
+        return NPCStateResponse(
+            npc_name=result["npc_name"],
+            summary=result["summary"],
+            last_updated=datetime.utcnow(),
+            data=result["data"]
+        )
+
+    # Default: check npc_state table
     row = db.query(NPCState).filter(NPCState.npc_name == normalized).first()
     if row:
         return NPCStateResponse.model_validate(row)
